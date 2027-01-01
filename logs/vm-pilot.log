@@ -1,0 +1,14 @@
+2026-12-31 18:53:34.636 [main] INFO  org.example.App - uyeahh
+2026-12-31 20:54:29.011 [main] INFO  org.eclipse.jetty.server.Server - jetty-12.1.16; built: 2026-12-02T05:03:45.067Z; git: dce2fbc10abcc2da9f2bbbe3cebbc319102b21a8; jvm 25.0.3+9-LTS-195
+2026-12-31 20:56:21.678 [main] INFO  org.eclipse.jetty.server.Server - jetty-12.1.16; built: 2026-12-02T05:03:45.067Z; git: dce2fbc10abcc2da9f2bbbe3cebbc319102b21a8; jvm 25.0.3+9-LTS-195
+2026-12-31 20:56:21.765 [main] INFO  o.e.j.s.DefaultSessionIdManager - Session workerName=node0
+2026-12-31 20:56:21.771 [main] INFO  o.e.j.server.handler.ContextHandler - Started oeje10s.ServletContextHandler@3f91b517{ROOT,/,b=null,a=AVAILABLE,h=oeje10s.SessionHandler@68702e03{STARTED}}
+2026-12-31 20:56:21.777 [main] INFO  o.e.j.e.s.ServletContextHandler - Started oeje10s.ServletContextHandler@3f91b517{ROOT,/,b=null,a=AVAILABLE,h=oeje10s.SessionHandler@68702e03{STARTED}}
+2026-12-31 20:56:21.820 [main] INFO  o.e.jetty.server.AbstractConnector - Started oejs.ServerConnector@ab7395e{HTTP/1.1, (http/1.1)}{0.0.0.0:8090}
+2026-12-31 20:56:21.821 [main] INFO  org.eclipse.jetty.server.Server - Started oejs.Server@e70f13a{STARTING}[12.1.16,sto=0] @148ms
+2026-12-31 20:56:21.822 [main] INFO  org.example.server.JettyServer - Overmind server started on port 8090 (WS: /ws/nodes)
+2026-12-31 20:58:13.362 [qtp837457281-50] WARN  o.e.j.ee10.servlet.ServletChannel - handleException /nodes/oppo-f1/cmd com.fasterxml.jackson.databind.exc.MismatchedInputException: No content to map due to end-of-input
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1]
+2026-12-31 21:05:35.683 [JettyShutdownThread] INFO  org.eclipse.jetty.server.Server - Stopped oejs.Server@e70f13a{STOPPING}[12.1.16,sto=0]
+2026-12-31 21:05:35.689 [JettyShutdownThread] INFO  o.e.jetty.server.AbstractConnector - Stopped oejs.ServerConnector@ab7395e{HTTP/1.1, (http/1.1)}{0.0.0.0:8090}
+2026-12-31 21:05:35.694 [JettyShutdownThread] INFO  o.e.j.e.s.ServletContextHandler - Stopped oeje10s.ServletContextHandler@3f91b517{ROOT,/,b=null,a=AVAILABLE,h=oeje10s.SessionHandler@68702e03{STOPPED}}
