@@ -29,7 +29,7 @@ jobs:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
-          source: "target/overmind-vm-1.0-SNAPSHOT.jar",
+          source: "target/overmind-vm-1.0-SNAPSHOT.jar"
           target: "/opt/overmind/"
           strip_components: 1
 
