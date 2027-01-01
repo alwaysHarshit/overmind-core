@@ -11,6 +11,9 @@ import org.example.storage.ImageStore;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -44,6 +47,7 @@ public final class ControlServlet extends HttpServlet {
         switch (path) {
             case "/nodes" -> writeJson(resp, 200, devices.listDevices());
             case "/snapshots" -> writeJson(resp, 200, images.listRecent(50));
+            case "/bursts" -> writeJson(resp, 200, listBursts());
             default -> {
                 if (path.startsWith("/snapshots/")) {
                     var file = path.substring("/snapshots/".length());
@@ -54,9 +58,25 @@ public final class ControlServlet extends HttpServlet {
                     } else {
                         resp.setStatus(404);
                     }
-                } else {
+                }
+                else if (path.startsWith("/bursts/")) {
+                    var burstId = path.substring("/bursts/".length());
+                    var frames = getBurstFrames(burstId);
+                    if (frames.isEmpty()) {
+                        resp.setStatus(404);
+                    } else {
+                        writeJson(resp, 200, Map.of(
+                                "burstId", burstId,
+                                "count", frames.size(),
+                                "intervalMs", 500,
+                                "frames", frames
+                        ));
+                    }
+                }else {
                     resp.setStatus(404);
                 }
+
+
             }
         }
     }
@@ -102,5 +122,41 @@ public final class ControlServlet extends HttpServlet {
         resp.setStatus(status);
         resp.setContentType("application/json");
         mapper.writeValue(resp.getOutputStream(), body);
+    }
+
+
+    private List<Map<String, Object>>  listBursts() {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String f : images.listRecent(500)) {
+            String id = extractBurstId(f);
+            if (id != null) {
+                counts.merge(id, 1, Integer::sum);
+            }
+        }
+        return counts.entrySet().stream()
+                .map(e -> Map.<String, Object>of("burstId", e.getKey(), "frames", e.getValue()))
+                .toList();
+    }
+
+    private List<String> getBurstFrames(String burstId) {
+        return images.listRecent(500).stream()
+                .filter(f -> f.contains("_motion_" + burstId + "_"))
+                .sorted(Comparator.comparingInt(this::extractFrameIndex))
+                .toList();
+    }
+
+    private String extractBurstId(String name) {
+        int marker = name.indexOf("_motion_");
+        if (marker == -1) return null;
+        String[] parts = name.substring(marker + 8).split("_");
+        return parts.length >= 2 ? parts[0] : null;
+    }
+
+    private int extractFrameIndex(String name) {
+        int marker = name.indexOf("_motion_");
+        if (marker == -1) return 0;
+        String[] parts = name.substring(marker + 8).split("_");
+        if (parts.length < 2) return 0;
+        return Integer.parseInt(parts[1].split("of")[0]);
     }
 }
