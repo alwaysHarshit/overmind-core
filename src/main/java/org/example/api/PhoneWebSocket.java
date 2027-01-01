@@ -36,11 +36,18 @@ public final class PhoneWebSocket extends Endpoint {
                 case PhoneEvent.Ack  ack ->
                         devices.completeAck(ack);
 
-                case PhoneEvent.MotionEvent(var phoneId, var imageBase64) ->
-                        new Thread(
-                                ()-> images.saveBase64Jpeg(phoneId,"motion",imageBase64),
-                                "thread-image-motion"
-                        ).start();
+                case PhoneEvent.MotionEvent m ->
+                        new Thread(() -> {
+                            String tag = (m.burstId() != null && m.frameIndex() != null)
+                                    ? "motion_" + m.burstId() + "_" + m.frameIndex() + "of" + m.totalFrames()
+                                    : "motion";
+                            images.saveBase64Jpeg(m.phoneId(), tag, m.imageBase64());
+
+                            if (Integer.valueOf(1).equals(m.frameIndex())) {
+                                log.info("Motion burst [phone={}, id={}, score={}, locked={}] params={}",
+                                        m.phoneId(), m.burstId(), m.score(), m.locked(), m.params());
+                            }
+                        }, "thread-image-motion").start();
 
                 case PhoneEvent.Snapshot (var phoneId, var cmdId, var imageBase64) ->
                         new Thread(() -> {
