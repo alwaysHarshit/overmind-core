@@ -38,6 +38,7 @@ public final class PhoneWebSocket extends Endpoint {
 
                 case PhoneEvent.MotionEvent m ->
                         new Thread(() -> {
+
                             String tag = (m.burstId() != null && m.frameIndex() != null)
                                     ? "motion_" + m.burstId() + "_" + m.frameIndex() + "of" + m.totalFrames()
                                     : "motion";
