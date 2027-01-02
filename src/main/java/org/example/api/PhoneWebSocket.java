@@ -38,28 +38,37 @@ public final class PhoneWebSocket extends Endpoint {
 
                 case PhoneEvent.MotionEvent m ->
                         new Thread(() -> {
+                            try {
+                                String tag = (m.burstId() != null && m.frameIndex() != null)
+                                        ? "motion_" + m.burstId() + "_" + m.frameIndex() + "of" + m.totalFrames()
+                                        : "motion";
+                                images.saveBase64Jpeg(m.phoneId(), tag, m.imageBase64());
 
-                            String tag = (m.burstId() != null && m.frameIndex() != null)
-                                    ? "motion_" + m.burstId() + "_" + m.frameIndex() + "of" + m.totalFrames()
-                                    : "motion";
-                            images.saveBase64Jpeg(m.phoneId(), tag, m.imageBase64());
-
-                            if (Integer.valueOf(1).equals(m.frameIndex())) {
-                                log.info("Motion burst [phone={}, id={}, score={}, locked={}] params={}",
-                                        m.phoneId(), m.burstId(), m.score(), m.locked(), m.params());
+                                if (Integer.valueOf(1).equals(m.frameIndex())) {
+                                    log.debug("Motion burst started [phone={}, burstId={}, score={}, locked={}]",
+                                            m.phoneId(), m.burstId(), m.score(), m.locked());
+                                }
+                            } catch (RuntimeException e) {
+                                log.error("Failed to save motion image [phone={}, burstId={}, frameIndex={}]",
+                                        m.phoneId(), m.burstId(), m.frameIndex(), e);
                             }
                         }, "thread-image-motion").start();
 
                 case PhoneEvent.Snapshot (var phoneId, var cmdId, var imageBase64) ->
                         new Thread(() -> {
-                            var file = images.saveBase64Jpeg(phoneId, "snap", imageBase64);
-                            devices.completeAck(new PhoneEvent.Ack(cmdId, "OK", file));
+                            try {
+                                var file = images.saveBase64Jpeg(phoneId, "snap", imageBase64);
+                                devices.completeAck(new PhoneEvent.Ack(cmdId, "OK", file));
+                            } catch (RuntimeException e) {
+                                log.error("Failed to save snapshot [phone={}, cmdId={}]", phoneId, cmdId, e);
+                            }
                         }, "img-snap").start();
             }
 
         }
         catch (Exception e) {
-            log.warn("Invalid WebSocket message. payload={}", json, e);
+            log.warn("Invalid WebSocket message [sessionId={}, payloadLength={}]",
+                    session.getId(), json == null ? 0 : json.length(), e);
         }
     }
 

@@ -6,8 +6,11 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.device.DeviceManager;
+import org.example.message.PhoneEvent;
 import org.example.message.VmCommand;
 import org.example.storage.ImageStore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -26,6 +29,8 @@ import java.util.Map;
  * </ul>
  */
 public final class ControlServlet extends HttpServlet {
+    private static final Logger log = LoggerFactory.getLogger(ControlServlet.class);
+
     private final DeviceManager devices;
     private final ImageStore images;
     private final ObjectMapper mapper;
@@ -92,15 +97,24 @@ public final class ControlServlet extends HttpServlet {
             var nodeId = parts[2];
             var body = mapper.readValue(req.getInputStream(), CommandRequest.class);
             var cmd = VmCommand.of(body.action(), body.params());
+            long startedAt = System.nanoTime();
 
+            PhoneEvent.Ack ack;
             try {
-                var ack = devices.sendCommand(nodeId, cmd).join();
-                writeJson(resp, 200, ack);
+                ack = devices.sendCommand(nodeId, cmd).join();
             }
             catch (Exception e) {
-            var msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-            writeJson(resp, 504, Map.of("error", msg));
-        }
+                long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
+                var msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                log.warn("HTTP command failed [path={}, status=504, node={}, cmdId={}, action={}, durationMs={}]",
+                        req.getRequestURI(), nodeId, cmd.cmdId(), cmd.action(), durationMs, e);
+                writeJson(resp, 504, Map.of("error", msg));
+                return;
+            }
+            long durationMs = (System.nanoTime() - startedAt) / 1_000_000;
+            log.info("HTTP command acknowledged [path={}, status=200, node={}, cmdId={}, action={}, ackStatus={}, durationMs={}]",
+                    req.getRequestURI(), nodeId, cmd.cmdId(), cmd.action(), ack.status(), durationMs);
+            writeJson(resp, 200, ack);
         } else {
             resp.setStatus(404);
         }

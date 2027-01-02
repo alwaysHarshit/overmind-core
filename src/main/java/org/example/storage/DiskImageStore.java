@@ -36,7 +36,7 @@ public class DiskImageStore implements ImageStore{
         try {
             Files.write(target, Base64.getDecoder().decode(base64));
             pruneOldFiles();
-            log.info("Saved image: {}", filename);
+            log.debug("Saved image [file={}]", filename);
             return filename;
         } catch (IOException e) {
             throw new RuntimeException("Failed to save image " + filename, e);
@@ -73,8 +73,14 @@ public class DiskImageStore implements ImageStore{
                     .sorted(Comparator.comparing(Path::getFileName).reversed())
                     .skip(MAX_FILES)
                     .toList();
+            int deleted = 0;
             for (var p : old) {
-                Files.deleteIfExists(p);
+                if (Files.deleteIfExists(p)) {
+                    deleted++;
+                }
+            }
+            if (deleted > 0) {
+                log.info("Pruned old images [count={}]", deleted);
             }
         } catch (IOException e) {
             log.warn("Failed pruning images", e);
